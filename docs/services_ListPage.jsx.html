@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>services/ListPage.jsx - Documentation</title>
+
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav>
+    <li class="nav-link nav-home-link"><a href="index.html">Home</a></li><li class="nav-heading"><a href="global.html">Globals</a></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#App">App</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Button">Button</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Input">Input</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Tasks">Tasks</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#router">router</a></span></li>
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">services/ListPage.jsx</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @typedef {Object} Task
+ * @property {number} id - Identificador da tarefa
+ * @property {string} title - Título da tarefa
+ * @property {boolean} completed - Indica se a tarefa foi concluída
+ */
+
+/**
+ * Página de listagem de tarefas.
+ *
+ * Exibe tarefas paginadas, permite deletar tarefas e mostra uma mensagem
+ * recebida via query parameter `message`.
+ *
+ * @component
+ * @example
+ * &lt;ListPage />
+ */
+
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+
+function ListPage() {
+  // Hook para ler query params da URL
+  const [searchParams] = useSearchParams();
+  /** Mensagem opcional passada via query param */
+  const message = searchParams.get("message");
+
+  // Estado das tarefas atuais
+  /** @type {Task[]} */
+  const [tasks, setTasks] = useState([]);
+
+  /** Estado de carregamento */
+  const [loading, setLoading] = useState(true);
+
+  /** Controle da página atual para paginação */
+  const [page, setPage] = useState(1);
+  const limit = 10; // Tarefas por página
+
+  // -------------------------------------------------
+  // Carrega as tarefas quando a página ou page mudar
+  // -------------------------------------------------
+  useEffect(() => {
+    setLoading(true);
+
+    fetch("https://jsonplaceholder.typicode.com/todos")
+      .then((res) => res.json())
+      .then((data) => {
+        // Calcula intervalo de tarefas para a página atual
+        const start = (page - 1) * limit;
+        const end = start + limit;
+
+        setTasks(data.slice(start, end)); // Atualiza o estado das tarefas
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [page]);
+
+  /**
+   * Remove uma tarefa pelo id
+   * @param {number} id - ID da tarefa a ser removida
+   */
+  const handleDeleteTask = (id) => {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+  };
+
+  // -------------------------------------------------
+  // Renderização
+  // -------------------------------------------------
+  return (
+    &lt;div className="w-screen h-screen bg-slate-500 flex justify-center p-6">
+      &lt;div className="w-[700px] space-y-6">
+        {/* Link para voltar para a Home */}
+        &lt;Link
+          to="/"
+          className="bg-blue-600 text-white p-2 rounded-md inline-block"
+        >
+          Voltar
+        &lt;/Link>
+
+        &lt;h1 className="text-3xl text-slate-100 font-bold text-center">
+          Lista de Tarefas
+        &lt;/h1>
+
+        {/* Mensagem opcional via query param */}
+        {message &amp;&amp; (
+          &lt;div className="bg-green-200 text-green-800 p-4 rounded-md">
+            {message}
+          &lt;/div>
+        )}
+
+        {/* Estado de carregamento */}
+        {loading ? (
+          &lt;p className="text-white text-center">Carregando...&lt;/p>
+        ) : (
+          &lt;>
+            {/* ---------- LISTA DE TAREFAS ---------- */}
+            &lt;ul className="space-y-3">
+              {tasks.map((task) => (
+                &lt;li
+                  key={task.id}
+                  className="bg-slate-200 p-4 rounded-md flex items-center justify-between"
+                >
+                  {/* Título da tarefa */}
+                  &lt;span className="text-slate-800">{task.title}&lt;/span>
+
+                  {/* Wrapper para status e botão de exclusão */}
+                  &lt;div className="flex items-center space-x-2">
+                    {/* Status da tarefa */}
+                    &lt;span
+                      className={`text-sm font-bold ${
+                        task.completed ? "text-green-600" : "text-red-500"
+                      }`}
+                    >
+                      {task.completed ? "Concluída" : "Pendente"}
+                    &lt;/span>
+
+                    {/* Botão de exclusão com ícone de lixeira */}
+                    &lt;button
+                      onClick={() => handleDeleteTask(task.id)}
+                      className="text-red-500 hover:text-red-800"
+                      aria-label="Excluir tarefa"
+                    >
+                      &lt;svg
+                        className="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        &lt;path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          stroke="currentColor"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      &lt;/svg>
+                    &lt;/button>
+                  &lt;/div>
+                &lt;/li>
+              ))}
+            &lt;/ul>
+
+            {/* ---------- PAGINAÇÃO ---------- */}
+            &lt;div className="flex justify-between items-center mt-4">
+              &lt;button
+                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+                className="bg-slate-300 px-4 py-2 rounded-md disabled:opacity-50"
+                disabled={page === 1}
+              >
+                Anterior
+              &lt;/button>
+
+              &lt;span className="text-white font-bold">Página {page}&lt;/span>
+
+              &lt;button
+                onClick={() => setPage((prev) => prev + 1)}
+                className="bg-slate-300 px-4 py-2 rounded-md"
+              >
+                Próxima
+              &lt;/button>
+            &lt;/div>
+          &lt;/>
+        )}
+      &lt;/div>
+    &lt;/div>
+  );
+}
+
+export default ListPage;
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<br class="clear">
+
+<footer>
+    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Mar 17 2026 23:37:01 GMT+0000 (Coordinated Universal Time) using the Minami theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/linenumber.js"></script>
+</body>
+</html>

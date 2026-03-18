@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>componets/Tasks.jsx - Documentation</title>
+
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav>
+    <li class="nav-link nav-home-link"><a href="index.html">Home</a></li><li class="nav-heading"><a href="global.html">Globals</a></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#App">App</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Button">Button</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Input">Input</a></span></li><li class="nav-item"><span class="nav-item-type type-function">F</span><span class="nav-item-name"><a href="global.html#Tasks">Tasks</a></span></li><li class="nav-item"><span class="nav-item-type type-member">M</span><span class="nav-item-name"><a href="global.html#router">router</a></span></li>
+</nav>
+
+<div id="main">
+    
+    <h1 class="page-title">componets/Tasks.jsx</h1>
+    
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @typedef {Object} Task
+ * @property {number} id - Identificador da tarefa
+ * @property {string} title - Título da tarefa
+ * @property {string} description - Descrição da tarefa
+ * @property {boolean} completed - Indica se a tarefa foi concluída
+ */
+
+import { ChevronRightIcon, TrashIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import Button from "./ui/Button";
+
+/**
+ * Componente Tasks
+ *
+ * Exibe uma lista de tarefas com funcionalidades de:
+ * - Marcar como concluída
+ * - Visualizar detalhes
+ * - Deletar
+ * - Mostrar progresso
+ *
+ * @param {Object} props
+ * @param {Task[]} props.tasks - Array de tarefas
+ * @param {function(number): void} props.onTaskClick - Função chamada ao clicar em uma tarefa (toggle completed)
+ * @param {function(number): void} props.onDeleteTaskClick - Função chamada ao deletar uma tarefa
+ *
+ * @component
+ * @example
+ * &lt;Tasks
+ *   tasks={[{id: 1, title: "Estudar", description: "JS", completed: false}]}
+ *   onTaskClick={(id) => console.log(id)}
+ *   onDeleteTaskClick={(id) => console.log("Deletar", id)}
+ * />
+ */
+function Tasks({ tasks, onTaskClick, onDeleteTaskClick }) {
+  const navigate = useNavigate();
+
+  /**
+   * Redireciona para a página de detalhes da tarefa.
+   *
+   * @param {Task} task - Tarefa selecionada
+   */
+  function onShowDetailsClick(task) {
+    const query = new URLSearchParams();
+    query.set("title", task.title);
+    query.set("description", task.description);
+    navigate(`/task?${query.toString()}`);
+  }
+
+  return (
+    &lt;div>
+      {/* Lista de tarefas */}
+      {tasks &amp;&amp; tasks.length > 0 &amp;&amp; (
+        &lt;ul className="space-y-4 p-6 bg-blue-200 rounded-md shadow">
+          {tasks.map((task) => (
+            &lt;li key={task.id} className="flex gap-2">
+              {/* Botão para marcar a tarefa como concluída */}
+              &lt;Button
+                onClick={() => onTaskClick(task.id)}
+                className={`text-left p-2 bg-blue-600 w-full text-white py-1 rounded-md ${
+                  task.completed ? "line-through" : ""
+                }`}
+              >
+                {task.title}
+              &lt;/Button>
+
+              {/* Botão para mostrar detalhes da tarefa */}
+              &lt;Button
+                title="Detalhes da tarefa"
+                onClick={() => onShowDetailsClick(task)}
+              >
+                &lt;ChevronRightIcon />
+              &lt;/Button>
+
+              {/* Botão para deletar a tarefa */}
+              &lt;Button
+                className="bg-red-500 hover:bg-red-600"
+                onClick={() => onDeleteTaskClick(task.id)}
+                title="Deletar tarefa"
+              >
+                &lt;TrashIcon />
+              &lt;/Button>
+            &lt;/li>
+          ))}
+
+          {/* Progresso de tarefas concluídas */}
+          &lt;h2 className="text-slate-600 font-bold text-center">
+            {tasks.filter((t) => t.completed).length} de {tasks.length} tarefas
+            concluídas
+          &lt;/h2>
+        &lt;/ul>
+      )}
+
+      {/* Mensagem quando todas as tarefas forem concluídas */}
+      {tasks &amp;&amp; tasks.length > 0 &amp;&amp; tasks.every((t) => t.completed) &amp;&amp; (
+        &lt;div className="mt-4 p-4 bg-green-200 rounded-md text-green-800 font-bold text-center">
+          Parabéns! Todas as tarefas foram concluídas.
+        &lt;/div>
+      )}
+    &lt;/div>
+  );
+}
+
+export default Tasks;</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<br class="clear">
+
+<footer>
+    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Mar 17 2026 23:37:01 GMT+0000 (Coordinated Universal Time) using the Minami theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/linenumber.js"></script>
+</body>
+</html>
